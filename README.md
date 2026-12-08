@@ -17,6 +17,17 @@ Optional OpenAI assistance can help identify and normalize spreadsheet data and 
 
 Follow the local installation and run instructions in [SETUP.md](SETUP.md).
 
+## Pricing research guidance
+
+The [pricing guide for agents](docs/AGENT_PRICING_GUIDE.md)
+covers source selection, SKU and unit checks, catalog refresh limits, and estimate
+reconciliation. [AGENT_POLICY.md](AGENT_POLICY.md) remains the pricing authority.
+
+Keep actual customer names and data out of commits, pushes, documentation, fixtures, and
+release packages. Customer-derived lessons and examples are welcome when rewritten with
+dummy names and data, labeled synthetic, and checked for identifying details.
+Generated outputs and local scratch are ignored; review individual files before staging.
+
 ## Repository
 
 This project is maintained on the [`main` branch](https://github.com/mangoproxy23/oci-intake-appv2/tree/main).

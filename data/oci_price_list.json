@@ -1,7 +1,7 @@
 {
  "source": "OCI_PaaSIaaS_PriceList_20260611.pdf + Oracle Cost Estimator catalog (dataset ver 439, 2026-07-30)",
  "currency": "USD",
- "count": 985,
+ "count": 1028,
  "items": [
   {
    "sku": "B88206",
@@ -7253,8 +7253,352 @@
    "desc": "Oracle Autonomous AI Vector Database - ECPU",
    "serviceCategory": "Database - Autonomous AI Database",
    "source": "oracle-cost-estimator-catalog ver 447"
+  },
+  {
+   "sku": "B112086",
+   "payg": 2,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.6 - Input Tokens Short Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 474"
+  },
+  {
+   "sku": "B112087",
+   "payg": 0.5,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.6 - Cached Input Tokens Short Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 474"
+  },
+  {
+   "sku": "B112589",
+   "payg": 6,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.6 - Output Tokens Short Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 474"
+  },
+  {
+   "sku": "B112590",
+   "payg": 4,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.6 - Input Tokens Long Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 474"
+  },
+  {
+   "sku": "B112591",
+   "payg": 1,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.6 - Cached Input Tokens Long Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 474"
+  },
+  {
+   "sku": "B112592",
+   "payg": 12,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.6 - Output Tokens Long Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 474"
+  },
+  {
+   "sku": "B112593",
+   "payg": 4,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.6 Priority - Input Tokens Short Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 474"
+  },
+  {
+   "sku": "B112594",
+   "payg": 1,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.6 Priority - Cached Input Tokens Short Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 474"
+  },
+  {
+   "sku": "B112595",
+   "payg": 12,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.6 Priority - Output Tokens Short Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 474"
+  },
+  {
+   "sku": "B112596",
+   "payg": 8,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.6 Priority - Input Tokens Long Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 474"
+  },
+  {
+   "sku": "B112597",
+   "payg": 2,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.6 Priority - Cached Input Tokens Long Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 474"
+  },
+  {
+   "sku": "B112598",
+   "payg": 24,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.6 Priority - Output Tokens Long Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 474"
+  },
+  {
+   "sku": "B112582",
+   "payg": 0.0288,
+   "metric": "OCPU Per Hour",
+   "desc": "OCI - Compute - Red Hat Enterprise Linux OS - Virtual Machine (1 - 4 OCPUs)",
+   "serviceCategory": "Compute - OS Images",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B112583",
+   "payg": 0.0216,
+   "metric": "OCPU Per Hour",
+   "desc": "OCI - Compute - Red Hat Enterprise Linux OS - Virtual Machine (5 - 63 OCPUs)",
+   "serviceCategory": "Compute - OS Images",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B112584",
+   "payg": 0.0192,
+   "metric": "OCPU Per Hour",
+   "desc": "OCI - Compute - Red Hat Enterprise Linux OS - Virtual Machine (Greater Than 63 OCPUs)",
+   "serviceCategory": "Compute - OS Images",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B112599",
+   "payg": 2.5,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.3 Priority - Input Tokens less than 200K Tokens",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B112600",
+   "payg": 0.4,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.3 Priority - Cached Input Tokens less than 200K Tokens",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B112601",
+   "payg": 5,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.3 Priority - Output Tokens less than 200K Tokens",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B112739",
+   "payg": 5,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.3 Priority - Input Tokens greater than 200K Tokens",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B112740",
+   "payg": 0.8,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.3 Priority - Cached Input Tokens greater than 200K Tokens",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B112741",
+   "payg": 10,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.3 Priority - Output Tokens greater than 200K Tokens",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B112742",
+   "payg": 2.5,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.2 Priority - Input Tokens less than 200K Tokens",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B112743",
+   "payg": 0.4,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.2 Priority - Cached Input Tokens less than 200K Tokens",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113284",
+   "payg": 1,
+   "metric": "AI Unit Per Hour",
+   "desc": "OCI - Generative AI - Dedicated Model Hosting Fee - Model Import",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113285",
+   "payg": 1,
+   "metric": "AI Unit Per Hour",
+   "desc": "OCI - Generative AI - Dedicated Model Hosting Fee - Meta",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113286",
+   "payg": 1,
+   "metric": "AI Unit Per Hour",
+   "desc": "OCI - Generative AI - Dedicated Model Hosting Fee - OpenAI Open-Source",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113299",
+   "payg": 5,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.2 Priority - Output Tokens less than 200K Tokens",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113300",
+   "payg": 5,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.2 Priority - Input Tokens greater than 200K Tokens",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113301",
+   "payg": 0.8,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.2 Priority - Cached Input Tokens greater than 200K Tokens",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113302",
+   "payg": 10,
+   "metric": "1,000,000 Tokens",
+   "desc": "OCI - Generative AI - xAI - Grok 4.2 Priority - Output Tokens greater than 200K Tokens",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113303",
+   "payg": 2,
+   "metric": "1,000,000 Tokens",
+   "desc": "Oracle Cloud Infrastructure Generative AI - xAI - Grok 4.7 - Input Tokens Short Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113304",
+   "payg": 0.5,
+   "metric": "1,000,000 Tokens",
+   "desc": "Oracle Cloud Infrastructure Generative AI - xAI - Grok 4.7 - Cached Input Tokens Short Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113305",
+   "payg": 6,
+   "metric": "1,000,000 Tokens",
+   "desc": "Oracle Cloud Infrastructure Generative AI - xAI - Grok 4.7 - Output Tokens Short Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113306",
+   "payg": 4,
+   "metric": "1,000,000 Tokens",
+   "desc": "Oracle Cloud Infrastructure Generative AI - xAI - Grok 4.7 - Input Tokens long context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113307",
+   "payg": 1,
+   "metric": "1,000,000 Tokens",
+   "desc": "Oracle Cloud Infrastructure Generative AI - xAI - Grok 4.7 - Cached Input Tokens Long Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113308",
+   "payg": 12,
+   "metric": "1,000,000 Tokens",
+   "desc": "Oracle Cloud Infrastructure Generative AI - xAI - Grok 4.7 - Output Tokens Long Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113309",
+   "payg": 4,
+   "metric": "1,000,000 Tokens",
+   "desc": "Oracle Cloud Infrastructure Generative AI - xAI - Grok 4.7 Priority - Input Tokens Short Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113310",
+   "payg": 1,
+   "metric": "1,000,000 Tokens",
+   "desc": "Oracle Cloud Infrastructure Generative AI - xAI - Grok 4.7 Priority - Cached Input Tokens Short Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113311",
+   "payg": 12,
+   "metric": "1,000,000 Tokens",
+   "desc": "Oracle Cloud Infrastructure Generative AI - xAI - Grok 4.7 Priority - Output Tokens Short Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113312",
+   "payg": 8,
+   "metric": "1,000,000 Tokens",
+   "desc": "Oracle Cloud Infrastructure Generative AI - xAI - Grok 4.7 Priority - Input Tokens Long Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113313",
+   "payg": 2,
+   "metric": "1,000,000 Tokens",
+   "desc": "Oracle Cloud Infrastructure Generative AI - xAI - Grok 4.7 Priority - Cached Input Tokens Long Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113314",
+   "payg": 24,
+   "metric": "1,000,000 Tokens",
+   "desc": "Oracle Cloud Infrastructure Generative AI - xAI - Grok 4.7 Priority - Output Tokens Long Context",
+   "serviceCategory": "OCI Generative AI - Models",
+   "source": "oracle-cost-estimator-catalog ver 505"
+  },
+  {
+   "sku": "B113421",
+   "payg": 5,
+   "metric": "User Per Month",
+   "desc": "Public Safety and Security - Oracle Radio",
+   "serviceCategory": "Radio Service",
+   "source": "oracle-cost-estimator-catalog ver 505"
   }
  ],
- "oracleCatalogVersion": "447",
- "oracleCatalogRefreshedUtc": "2026-08-10T17:05:39"
+ "oracleCatalogVersion": "505",
+ "oracleCatalogRefreshedUtc": "2026-10-20T15:52:15"
 }

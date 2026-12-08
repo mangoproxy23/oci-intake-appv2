@@ -1,0 +1,174 @@
+OCI VM MAINTENANCE NOTIFICATIONS
+================================
+
+This guide sends an email to your team when Oracle Cloud Infrastructure
+schedules maintenance for a VM in a selected compartment.
+
+WHAT THIS SETUP DOES
+--------------------
+
+The OCI Events rule listens for this Compute event:
+
+  com.oraclecloud.computeapi.schedulemaintenance
+
+When OCI schedules maintenance, the rule sends the event to an OCI
+Notifications topic. Every CONFIRMED email subscription on that topic
+receives the notification.
+
+IMPORTANT: This is an advance-maintenance alert. It is not a notification
+that a live migration has already begun.
+
+PART 1: CREATE THE EMAIL DESTINATION
+------------------------------------
+
+1. Sign in to the OCI Console.
+2. Open Developer Services, then Notifications.
+3. Select Topics.
+4. Select the compartment where you want to create the notification topic.
+5. Select Create topic.
+6. Enter a topic name, for example:
+
+   vm-maintenance-alerts
+
+7. Select Create.
+8. Open the new topic.
+9. Select Create subscription.
+10. Select Email as the subscription protocol.
+11. Enter the team or on-call email address.
+12. Select Create.
+13. Open the confirmation email sent by OCI and select Confirm subscription.
+
+IMPORTANT: The topic cannot deliver email until the recipient confirms the
+subscription.
+
+PART 2: CREATE THE EVENTS RULE
+------------------------------
+
+1. Open Observability & Management.
+2. Open Events Service, then Rules.
+3. Select the compartment that contains the VMs.
+4. Select Create rule.
+5. Enter these values:
+
+   Display name: VM scheduled maintenance alerts
+   Description:  Email alert when OCI schedules VM maintenance
+
+6. Under Rule conditions, select Add event type.
+7. Select these values:
+
+   Service name: Compute
+   Event type:   Instance - Schedule Maintenance
+
+8. Do not add a VM OCID or resourceId attribute. The rule will apply to
+   EVERY VM in the selected compartment.
+9. Do not select these event types for the advance alert:
+
+   Instance - Live Migration Begin
+   Instance - Live Migration End
+   Instance Maintenance Event - Begin
+   Instance Maintenance Event - End
+   Instance - Preemption Action
+
+10. Under Actions, choose Notifications.
+11. Select the compartment that contains the topic.
+12. Select this topic:
+
+   vm-maintenance-alerts
+
+13. Confirm that the action is enabled.
+14. Select Create rule.
+
+PART 3: CONFIGURE EACH VM
+-------------------------
+
+For every VM where you want OCI to provide advance maintenance notice:
+
+1. Open Compute, then Instances.
+2. Select the VM.
+3. Select More actions, then Edit.
+4. Open Advanced options.
+5. Open Availability configuration.
+6. Under Live migration, select:
+
+   Send maintenance notification
+
+7. Select Save changes.
+
+HOW TO INTERPRET THE ALERT
+--------------------------
+
+The scheduled-maintenance event identifies the affected VM and its scheduled
+maintenance information. A typical event includes:
+
+{
+  "eventType": "com.oraclecloud.computeapi.schedulemaintenance",
+  "data": {
+    "compartmentId": "ocid1.compartment.oc1..YOUR_COMPARTMENT_OCID",
+    "resourceName": "my-vm",
+    "resourceId": "ocid1.instance.oc1.YOUR_REGION.YOUR_VM_ID",
+    "additionalDetails": {
+      "maintenanceDate": "2026-09-10 22:07:33.0",
+      "maintenanceType": "Reboot"
+    }
+  }
+}
+
+maintenanceDate identifies the planned maintenance time.
+resourceId identifies the affected VM.
+
+IMPORTANT: The scheduled-maintenance event does not contain the authoritative
+instanceAction field.
+
+To see the action OCI will perform:
+
+1. Open Compute, then Instance Maintenance.
+2. Select the record for the affected VM.
+3. Review its instance action. Possible values include:
+
+   REBOOT_MIGRATION
+   NONE
+   STOP
+   TERMINATE
+
+REBOOT_MIGRATION means OCI will stop the VM, move it to healthy hardware,
+and restart it. This causes a short but real outage.
+
+LIVE MIGRATION COMPARED WITH REBOOT MIGRATION
+---------------------------------------------
+
+Live migration:
+OCI moves the running VM to healthy hardware.
+Expected impact: usually only a very brief pause.
+
+Reboot migration:
+OCI stops the VM, moves it, then starts it again.
+Expected impact: a short service outage.
+
+If Send maintenance notification is selected, OCI gives you time to
+proactively reboot-migrate the VM. If you do not do so, OCI live-migrates
+the VM when possible. If live migration is not possible, OCI uses the
+appropriate fallback action for the shape.
+
+VERIFICATION CHECKLIST
+----------------------
+
+1. Confirm the email subscription is Confirmed.
+2. Confirm the Events rule is Enabled.
+3. Confirm the action points to the correct Notifications topic.
+4. Confirm the rule is created in the compartment containing the VMs.
+5. Confirm Send maintenance notification is set on the VMs that require
+   advance notice.
+6. Use Validate rule in the Events rule editor to confirm the sample event
+   matches.
+
+OFFICIAL OCI REFERENCES
+-----------------------
+
+Services that Produce Events
+https://docs.oracle.com/en-us/iaas/Content/Events/Reference/eventsproducers.htm
+
+Setting Instance Availability During Maintenance Events
+https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/edit-maintenance-recovery-action.htm
+
+Managing Maintenance Events
+https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/managing-maintenance-events.htm

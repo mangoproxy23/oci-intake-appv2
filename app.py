@@ -2700,11 +2700,19 @@ def parse_rvtools_workbook(path, full_service_beta=False):
             storage_gb = to_number(source_row.get("Provisioned MiB"), 0) / 1024.0
             storage_fallback_count += 1
 
-        os_value = clean_text(
-            source_row.get("OS according to the VMware Tools")
-            or source_row.get("OS according to the configuration file")
-            or source_row.get("OS")
-        )
+        # pandas hands back NaN for blank cells and NaN is truthy, so a plain `or`
+        # chain never reaches the fallback columns. Clean each candidate first.
+        # VMware Tools is blank on powered-off VMs and VMs without Tools; the
+        # configuration-file OS is always populated and is what licensing keys off.
+        os_value = ""
+        for os_column in (
+            "OS according to the VMware Tools",
+            "OS according to the configuration file",
+            "OS",
+        ):
+            os_value = clean_text(source_row.get(os_column))
+            if os_value:
+                break
         environment = rvtools_environment(
             machine_name,
             source_row.get("Folder"),
@@ -14890,6 +14898,37 @@ class IntakeHandler(BaseHTTPRequestHandler):
                 self.send_json(200, bootstrap.catalog_status())
             except Exception as exc:
                 self.send_error_json(500, f"Could not read catalog status: {exc}")
+            return
+        if path == "/api/cetools":
+            # Live Oracle list price (cetools USD PAYG, all tiers) for a SKU list, plus the
+            # diff against the local price list. Read-only verification aid: nothing here
+            # feeds a rate into pricing (AGENT_POLICY.md - rates come from the catalog).
+            #   GET /api/cetools?sku=B96112,B89640[&nocache=1]
+            from urllib.parse import parse_qs
+            qs = parse_qs(parsed.query)
+            skus = [s.strip().upper() for s in ",".join(qs.get("sku") or []).split(",") if s.strip()]
+            if not skus:
+                self.send_error_json(400, "sku query parameter required, e.g. ?sku=B96112,B89640")
+                return
+            if len(skus) > 50:
+                self.send_error_json(400, "at most 50 SKUs per request")
+                return
+            try:
+                import oci_cetools
+                use_cache = not (qs.get("nocache") or [""])[0]
+                products = oci_cetools.fetch_products(skus, use_cache=use_cache)
+                self.send_json(200, {
+                    "source": oci_cetools.BASE_URL,
+                    "currency": "USD",
+                    "model": "PAY_AS_YOU_GO",
+                    "oracleLastUpdated": oci_cetools.catalog_last_updated(),
+                    "products": products,
+                    "missing": [s for s in skus if s not in products],
+                    "diffs": oci_cetools.verify_skus(skus, products=products),
+                    "error": oci_cetools.last_error,
+                })
+            except Exception as exc:
+                self.send_error_json(500, f"cetools lookup failed: {exc}")
             return
         if path == "/api/health":
             self.send_json(

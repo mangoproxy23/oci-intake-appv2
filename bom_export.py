@@ -337,6 +337,11 @@ def build_bom_sheet(
     if servers:
         ws.cell(row=20, column=3, value=windows_cpu_total).alignment = CENTER
 
+    # Keep licensing identifiable as quantities/rates are edited in Excel. Column K
+    # is a hidden marker consumed by the Overview's SUMIF, never another cost line.
+    ws.cell(row=20, column=11, value=1).font = Font(name=ORACLE_FONT)
+    ws.column_dimensions["K"].hidden = True
+
     total_row = first_name_row + len(servers) * block_size
     if extra_services:
         total_row = _append_extra_services(ws, extra_services, total_row)
@@ -464,6 +469,8 @@ def _append_extra_services(ws, priced, start_row):
                 float(line.get("hours") or 1),
                 float(line.get("rate") or 0),
             )
+            if service.get("thirdParty"):
+                ws.cell(row=row, column=11, value=1).font = Font(name=ORACLE_FONT)
             row += 1
 
     return row + 1
@@ -515,11 +522,12 @@ def build_overview_sheet(ws, util_by_year, existing_infra_cost, bom_sheet_name="
     tp = round(float(extra_third_party or 0), 2)
     m_extra = (f"+{oci}*(1-$G$5)" if oci else "") + (f"+{tp}" if tp else "")
     a_extra = (f"+{round(oci * 12, 2)}*(1-$G$5)" if oci else "") + (f"+{round(tp * 12, 2)}" if tp else "")
-    ws["B5"] = f"={BOM}!J15*(1-$G$5){m_extra}"
+    licensing = f"SUMIF({BOM}!K:K,1,{BOM}!G:G)"
+    ws["B5"] = f"=({BOM}!J15-{licensing})*(1-$G$5)+{licensing}{m_extra}"
     ws.merge_cells("E4:F4")
     band("E4", "Total Annual Cost (Full)")
     ws.merge_cells("E5:F6")
-    ws["E5"] = f"={BOM}!J16*(1-$G$5){a_extra}"
+    ws["E5"] = f"=({BOM}!J16-{licensing}*12)*(1-$G$5)+{licensing}*12{a_extra}"
     for cell in ("B4", "E4"):
         ws[cell].fill = _fill(OV_BLUE)
     for cell in ("B5", "E5"):

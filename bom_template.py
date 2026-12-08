@@ -1462,8 +1462,16 @@ def _add_extra_services(wb, extra_priced):
     non_storage_into_16 = False
     for s in extra_priced:
         category = _service_category(s.get("group"), s.get("name"), s.get("name"))
-        row = 20 if category == "DR" else oci_catalog.GROUP_TO_OVERVIEW_ROW.get(
-            s["group"], 16)
+        # Storage, Networking, Security and DR add-ins are already itemized on tabs whose
+        # B5 total the Pricing Overview line references directly (Storage!B5,
+        # Networking!B5, 'Security KMS'!B5, DR!B5) - Storage via _extra_storage_rows, the
+        # others via _write_service_tabs(replace=True). Appending them here again counted
+        # every such add-in twice in the workbook total (=Storage!$B$5+264.94). Only groups
+        # whose tabs do NOT feed the Overview (Database, Observability, AI, Other Services,
+        # Licensing, Compute) still need the explicit roll-in.
+        if category in ("Storage", "Networking", "Security", "DR"):
+            continue
+        row = oci_catalog.GROUP_TO_OVERVIEW_ROW.get(s["group"], 16)
         sums[row] = sums.get(row, 0.0) + float(s["monthly"] or 0)
         if row == 16 and s["group"] not in ("Storage", "Database"):
             non_storage_into_16 = True

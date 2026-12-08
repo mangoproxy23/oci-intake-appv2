@@ -91,10 +91,12 @@ def main():
     assert formulas[("Shape", "J15")] == "=SUM(G:G)"
     assert formulas[("Shape", "J16")] == "=J15*12"
     assert formulas[("Overview", "B5")] == (
-        "='Shape'!J15*(1-$G$5)"
+        "=('Shape'!J15-SUMIF('Shape'!K:K,1,'Shape'!G:G))*(1-$G$5)"
+        "+SUMIF('Shape'!K:K,1,'Shape'!G:G)"
     )
     assert formulas[("Overview", "E5")] == (
-        "='Shape'!J16*(1-$G$5)"
+        "=('Shape'!J16-SUMIF('Shape'!K:K,1,'Shape'!G:G)*12)*(1-$G$5)"
+        "+SUMIF('Shape'!K:K,1,'Shape'!G:G)*12"
     )
 
     chart = overview._charts[0]

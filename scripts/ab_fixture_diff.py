@@ -5,10 +5,10 @@ extracted once from the July 2026 Quad/Graphics export, daily rows collapsed to
 monthly - quantities and costs sum-identical to the raw bill) and diffs each row's
 (ociProduct, monthly, carried) against scripts/ab_fixture_baseline.json. Run AFTER a
 batch of mapping changes instead of re-pricing the 125MB bill; expected diffs are the
-rows the wave intentionally converts. NOTE: the fixture alone parses ~200 more small
-rows than the full bill (the full upload hits the parse row cap), so fixture totals
-run slightly higher than full-bill totals - always compare fixture-vs-fixture. Save
-the full-bill A/B for one pre-merge pass.
+rows the wave intentionally converts. The fixture is an extracted subset of the
+full bill, so its row counts and totals have a different scope; always compare
+fixture-vs-fixture. The current full-bill parser reads every daily line before
+aggregation. Save the full-bill A/B for one pre-merge pass.
 
 Run:  python3 scripts/ab_fixture_diff.py            # diff vs baseline
       python3 scripts/ab_fixture_diff.py --update   # accept current output as baseline
@@ -20,6 +20,8 @@ import subprocess
 import sys
 import time
 import urllib.request
+from collections import Counter, defaultdict
+from itertools import zip_longest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,6 +79,27 @@ def slim(pricing):
             "carriedSourceMonthly": totals.get("carriedSourceMonthly")}
 
 
+def changed_rows(old_rows, new_rows):
+    """Yield (source key, before, after), retaining every duplicate occurrence.
+
+    Source keys are not unique in real bills. Cancel unchanged row occurrences
+    before pairing the remaining rows so input ordering cannot create false diffs.
+    """
+    def grouped(rows):
+        groups = defaultdict(Counter)
+        for row in rows:
+            groups[json.dumps(row["key"])][json.dumps(row, sort_keys=True)] += 1
+        return groups
+
+    old, new = grouped(old_rows), grouped(new_rows)
+    for key in sorted(set(old) | set(new)):
+        removed = sorted((old[key] - new[key]).elements())
+        added = sorted((new[key] - old[key]).elements())
+        for before, after in zip_longest(removed, added):
+            yield key, (json.loads(before) if before is not None else None), (
+                json.loads(after) if after is not None else None)
+
+
 def main():
     cur = slim(price_fixture())
     if "--update" in sys.argv or not BASELINE.exists():
@@ -85,16 +108,12 @@ def main():
               f"monthly {cur['monthly']}, carried {cur['carriedSourceMonthly']}")
         return
     old = json.loads(BASELINE.read_text())
-    om = {json.dumps(r["key"]): r for r in old["rows"]}
-    nm = {json.dumps(r["key"]): r for r in cur["rows"]}
     changed = 0
-    for k in sorted(set(om) | set(nm)):
-        a, b = om.get(k), nm.get(k)
-        if a != b:
-            changed += 1
-            print("CHANGED", k)
-            print("  was:", a and (a["ociProduct"], a["monthly"], a["carried"]))
-            print("  now:", b and (b["ociProduct"], b["monthly"], b["carried"]))
+    for k, a, b in changed_rows(old["rows"], cur["rows"]):
+        changed += 1
+        print("CHANGED", k)
+        print("  was:", a and (a["ociProduct"], a["monthly"], a["carried"]))
+        print("  now:", b and (b["ociProduct"], b["monthly"], b["carried"]))
     print(f"\n{changed} changed rows; monthly {old['monthly']} -> {cur['monthly']}; "
           f"carried {old['carriedSourceMonthly']} -> {cur['carriedSourceMonthly']}")
     print("Review the changes; if all intentional: python3 scripts/ab_fixture_diff.py --update")

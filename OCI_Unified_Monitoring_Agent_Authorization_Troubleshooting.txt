@@ -1,0 +1,107 @@
+FIXING OCI VM OS LOG FORWARDING
+================================
+
+The error below means the VM can contact OCI, but OCI is not allowing the
+Unified Monitoring Agent to download the log setup it needs.
+
+  All the public agent configurations in all the authorized groups are unauthorized
+
+This is usually caused by one of these problems:
+
+1. The VM is not in the dynamic group used by the log configuration.
+2. The log configuration points to the wrong group.
+3. The dynamic group is missing permission to download the configuration.
+
+WHAT TO CHECK IN OCI
+--------------------
+
+1. In OCI Console, open:
+
+   Observability & Management > Logging > Agent Configurations
+
+2. Open the log configuration they created.
+
+3. Make sure the configuration status says Active.
+
+4. Under Host Groups, make sure they selected the same Dynamic Group that
+   contains this VM.
+
+5. Make sure the log destination is an existing Custom Log.
+
+IMPORTANT: If they installed the agent manually and used an OCI user profile
+instead of the Oracle Cloud Agent on a Compute VM, the Host Group needs to be a
+User Group containing that OCI user. For a normal OCI Compute VM, use a Dynamic
+Group.
+
+MAKE SURE THE VM IS IN THE DYNAMIC GROUP
+-----------------------------------------
+
+For now, use a rule that matches only this one VM. Replace the placeholder with
+the VM's real OCID.
+
+COPY AND PASTE THIS DYNAMIC-GROUP RULE:
+
+  ALL {instance.id = 'ocid1.instance.oc1.<region>.<VM_OCID>'}
+
+Once the log collection works, they can change the rule to include every VM in
+the compartment.
+
+ADD THESE IAM POLICIES
+----------------------
+
+Replace <dynamic-group-name> with the name of the Dynamic Group.
+Replace <logging-compartment-name> with the compartment that contains the
+Custom Log and Log Group.
+
+COPY AND PASTE THIS POLICY FIRST:
+
+  Allow dynamic-group <dynamic-group-name> to manage unified-configuration in tenancy
+
+This lets the VM download the agent configuration from OCI. It is the most
+likely missing permission for the error above.
+
+COPY AND PASTE THIS POLICY SECOND:
+
+  Allow dynamic-group <dynamic-group-name> to use log-content in compartment <logging-compartment-name>
+
+This lets the VM send its log entries to OCI Logging after it downloads the
+configuration.
+
+RESTART THE AGENT
+-----------------
+
+Wait a few minutes after changing IAM policies. Then run these commands on the
+VM.
+
+COPY AND PASTE THIS COMMAND:
+
+  sudo systemctl restart unified-monitoring-agent_config_downloader.service
+
+COPY AND PASTE THIS COMMAND:
+
+  sudo systemctl restart unified-monitoring-agent.service
+
+CHECK WHETHER IT WORKED
+-----------------------
+
+COPY AND PASTE THIS COMMAND:
+
+  sudo journalctl -u unified-monitoring-agent_config_downloader.service -n 100 --no-pager
+
+COPY AND PASTE THIS COMMAND:
+
+  sudo journalctl -u unified-monitoring-agent.service -n 100 --no-pager
+
+WHAT SHOULD HAPPEN NEXT
+-----------------------
+
+The authorization error should no longer appear. OCI will then generate the
+Fluentd configuration automatically and the VM can begin forwarding logs.
+
+Do not manually edit fluentd.conf. It can be empty until the VM successfully
+downloads the OCI agent configuration.
+
+REFERENCE
+---------
+
+https://docs.oracle.com/en-us/iaas/Content/Logging/Task/create-logging-agent-configuration.htm

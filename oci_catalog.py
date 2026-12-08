@@ -43,7 +43,9 @@ LB_BANDWIDTH_RATE = 0.0001   # per Mbps-hour after the first 7,440 Mbps-hours (B
 
 # Oracle Integration Cloud (OIC) - per 5,000-messages/hour "message pack" per hour.
 OIC_STD_RATE = 0.6452       # Standard edition, per message-pack-hour (B89639)
-OIC_ENT_RATE = 1.2903       # Enterprise edition, per message-pack-hour (B109559)
+OIC_ENT_RATE = 1.2903       # Enterprise edition, per message-pack-hour (B89640)
+# Part numbers verified live against cetools (USD PAYG, 2026-10-28): B89639 Standard $0.6452,
+# B89640 Enterprise $1.2903. B109559 is the HEALTHCARE edition ($1.9355) - not Enterprise.
 OIC_MSG_PER_PACK_HR = 5000  # 1 pack = 5,000 messages/hour (payload <=50KB each)
 # Pack sizing:
 #   surge   -> ceil(peak daily volume / (24 hrs * 5,000))   [OCI estimator "surge" path]
@@ -1410,7 +1412,8 @@ def _curated():
          _sf("packs", "Message Packs (used if volumes = 0)", "pack", 1, 1, 0)],
         "Priced per message pack-hour: Standard $0.6452, Enterprise $1.2903. 1 pack = 5,000 "
         "msg/hr (payload <=50KB). Packs auto-size from peak daily volume /(24*5,000), else "
-        "total monthly messages /(hours*5,000), else the entered pack count. SKU B89639.")
+        "total monthly messages /(hours*5,000), else the entered pack count. "
+        "Standard SKU B89639; Enterprise SKU B89640.")
 
     # ---- Security ----
     add("waf", "Security", "Web Application Firewall", "B94579", WAF_INSTANCE_RATE,
@@ -2371,7 +2374,9 @@ def line_breakdown(entry, values, hours=HOURS_PER_MONTH):
     elif cid == "oic":
         edition = str(values.get("edition") or "standard").lower()
         rate = OIC_ENT_RATE if edition == "enterprise" else OIC_STD_RATE
-        li("B89639", "Oracle Integration Cloud - " + ("Enterprise" if edition == "enterprise" else "Standard"), oic_packs(values, hours), rate, True)
+        li("B89640" if edition == "enterprise" else "B89639",
+           "Oracle Integration Cloud - " + ("Enterprise" if edition == "enterprise" else "Standard"),
+           oic_packs(values, hours), rate, True)
     elif cid == "fsdr":
         ocpu = v.get("p_compute", 0) + v.get("p_db_ocpu", 0) + v.get("s_compute", 0) + v.get("s_db_ocpu", 0)
         ecpu = v.get("p_db_ecpu", 0) + v.get("s_db_ecpu", 0)
@@ -2550,6 +2555,20 @@ def line_breakdown(entry, values, hours=HOURS_PER_MONTH):
             li(m["sku"], m["label"], qty, round(eff, 6), bool(m.get("hourly")),
                monthly=monthly)
 
+    elif entry.get("variantRates"):
+        key = str(values.get(entry.get("variantKey")) or "")
+        rate = float(entry["variantRates"].get(key, entry.get("rate") or 0))
+        qty = v.get(entry.get("variantField") or "units", 0)
+        free = float((entry.get("variantFree") or {}).get(key, 0) or 0)
+        label = (entry.get("variantLabels") or {}).get(key)
+        name = f"{entry['name'].split(' - ')[0]} - {label}" if label else entry["name"]
+        li((entry.get("variantSkus") or {}).get(key) or entry["sku"], name,
+           max(0.0, qty - free), rate,
+           bool((entry.get("variantHourly") or {}).get(key)))
+        # Preserve a zero-cost selected meter so price_extras does not replace it with
+        # an unadjusted quantity when the entire usage is within the free allowance.
+        return out
+
     elif cid == "genai":
         # Combined GenAI card -> one SKU line per meter. Models: input + output token/char
         # lines (billable units = requests x length / divisor). Search & Retrieval: each of the
@@ -2723,7 +2742,21 @@ def price_extras(extra_services, hours=HOURS_PER_MONTH):
             architecture_icon = entry["architectureIcon"]
             architecture_resolution = entry["architectureResolution"]
             architecture_service_group = group
-            if cid == "fastconnect":
+            if cid == "oic":
+                enterprise = str(values.get("edition") or "standard").lower() == "enterprise"
+                name = "Oracle Integration Cloud - " + ("Enterprise" if enterprise else "Standard")
+                sku = "B89640" if enterprise else "B89639"
+                rate = OIC_ENT_RATE if enterprise else OIC_STD_RATE
+            elif cid == "sqllic":
+                # The headline SKU must follow the selected edition too. Otherwise the
+                # primary-SKU fallback below inserts an Enterprise line alongside the
+                # Standard/Express breakdown, and formula-based exports bill both.
+                edition = str(values.get("edition") or "enterprise").lower()
+                name = "Microsoft SQL " + edition.title() + " (license-included)"
+                sku = {"enterprise": "B91372", "standard": "B91373",
+                       "express": "SQL-EXPRESS"}.get(edition, "B91372")
+                rate = {"enterprise": SQL_ENT_RATE, "standard": SQL_STD_RATE}.get(edition, 0.0)
+            elif cid == "fastconnect":
                 speed = str(values.get("speed") or "10G").upper()
                 speed = speed if speed in FASTCONNECT_SPEED_RATES else "10G"
                 name = f"FastConnect port ({FASTCONNECT_SPEED_LABELS[speed]})"
@@ -2789,13 +2822,17 @@ def price_extras(extra_services, hours=HOURS_PER_MONTH):
             skus = [{"sku": sku, "desc": name, "qty": round(qty, 4), "rate": rate,
                      "hours": hours_used, "monthly": round(monthly, 2)}]
         if sku and not any(line.get("sku") == sku for line in skus):
+            # Preserve the primary SKU in the paper trail without creating billed
+            # usage. Its actual charge is absent (free allowance or another selected
+            # meter); exporters recompute qty * hours * rate instead of trusting $0.
             skus.insert(
                 0,
-                {"sku": sku, "desc": name, "qty": round(qty, 4), "rate": rate,
+                {"sku": sku, "desc": name, "qty": 0.0, "rate": rate,
                  "hours": hours_used, "monthly": 0.0},
             )
         if not skus:
-            skus = [{"sku": sku or "N/A", "desc": name, "qty": round(qty, 4),
+            skus = [{"sku": sku or "N/A", "desc": name,
+                     "qty": round(qty, 4) if monthly else 0.0,
                      "rate": rate, "hours": hours_used, "monthly": round(monthly, 2)}]
         out.append({"name": name, "group": group, "sku": sku, "unit": unit,
                     "monthly": round(monthly, 2), "sizing": sizing, "thirdParty": third,

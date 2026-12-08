@@ -56,6 +56,38 @@ class RVToolsParserTests(unittest.TestCase):
             info.to_excel(writer, sheet_name="vInfo", index=False)
             disks.to_excel(writer, sheet_name="vDisk", index=False)
 
+    def test_os_falls_back_to_configuration_file_when_tools_blank(self):
+        # Powered-off VMs and VMs without VMware Tools leave the Tools OS column
+        # blank (NaN in pandas). The config-file OS must be used instead so
+        # Windows licensing is not silently dropped.
+        info = pd.DataFrame([
+            {
+                "VM": "pki-off", "Powerstate": "poweredOff", "Template": False,
+                "CPUs": 2, "Memory": 4096, "VM UUID": "uuid-pki",
+                "OS according to the VMware Tools": None,
+                "OS according to the configuration file": "Microsoft Windows Server 2016 (64-bit)",
+            },
+            {
+                "VM": "app-on", "Powerstate": "poweredOn", "Template": False,
+                "CPUs": 2, "Memory": 4096, "VM UUID": "uuid-app",
+                "OS according to the VMware Tools": "Red Hat Enterprise Linux 9",
+                "OS according to the configuration file": "Microsoft Windows Server 2022 (64-bit)",
+            },
+        ])
+        disks = pd.DataFrame([{"VM": "pki-off", "VM UUID": "uuid-pki", "Capacity MiB": 10240}])
+        with tempfile.TemporaryDirectory() as temp_dir:
+            workbook = Path(temp_dir) / "RVTools_export_all.xlsx"
+            with pd.ExcelWriter(workbook) as writer:
+                info.to_excel(writer, sheet_name="vInfo", index=False)
+                disks.to_excel(writer, sheet_name="vDisk", index=False)
+            parsed = app.parse_workbook(workbook)
+        by_machine = {row["machine_name"]: row for row in parsed["rows"]}
+        self.assertEqual(by_machine["pki-off"]["application_details_operating_system"],
+                         "Microsoft Windows Server 2016 (64-bit)")
+        # Tools wins when present.
+        self.assertEqual(by_machine["app-on"]["application_details_operating_system"],
+                         "Red Hat Enterprise Linux 9")
+
     def test_native_export_joins_disks_and_normalizes_binary_units(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             workbook = Path(temp_dir) / "RVTools_export_all.xlsx"
